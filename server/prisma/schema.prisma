@@ -1,0 +1,340 @@
+// Prisma Schema for Studio Pro SaaS
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==================== TENANTS ====================
+
+model Tenant {
+  id            String   @id @default(uuid())
+  subdomain     String   @unique
+  name          String
+  buyerName     String?
+  phone         String?
+  email         String?
+  packageTier   String   @default("Basic")
+  features      String[]
+  services      String[]
+  status        String   @default("Active")
+  paymentStatus String   @default("Pending")
+  expiryDate    DateTime?
+  adminUsername  String?
+  adminPasswordHash String?
+  revenueData   Json     @default("{}")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  staff            Staff[]
+  contracts        Contract[]
+  customers        Customer[]
+  inventoryItems   InventoryItem[]
+  suppliers        Supplier[]
+  purchaseOrders   PurchaseOrder[]
+  processingItems  ProcessingItem[]
+  expenses         Expense[]
+  fixedPayments    FixedPayment[]
+  withdrawals      Withdrawal[]
+  printPayments    PrintPayment[]
+  balanceAdjustments BalanceAdjustment[]
+  monthlyAdjustments MonthlyAdjustment[]
+  manualBonusPenalties ManualBonusPenalty[]
+  settings         TenantSettings?
+  approvalRequests ApprovalRequest[]
+  galleryAlbums    GalleryAlbum[]
+  scheduleEvents   ScheduleEvent[]
+  conceptShoots    ConceptShoot[]
+}
+
+// ==================== STAFF ====================
+
+model Staff {
+  id             Int      @id @default(autoincrement())
+  tenantId       String
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name           String
+  title          String?
+  team           String?
+  secondaryTeams String[]
+  avatarUrl      String?
+  phone          String?
+  email          String?
+  dob            String?
+  startDate      String?
+  endDate        String?
+  identityCard   String?
+  address        String?
+  relativePhone  String?
+  salary         Json     @default("{\"base\": 0, \"allowance\": 0}")
+  allowanceHistory Json?
+  account        Json?
+  bankAccount    Json?
+  finalStats     Json?
+  rankId         String?
+  isArchived     Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+// ==================== CONTRACTS ====================
+
+model Contract {
+  id               String   @id
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customerInfo     Json
+  items            Json
+  totalAmount      Float?
+  totalDiscount    Float?
+  finalAmount      Float?
+  deposit          Float?
+  paymentSchedule  Json?
+  paymentHistory   Json     @default("[]")
+  zaloGroup        Json?
+  status           String   @default("Đang thực hiện")
+  editHistory      Json     @default("[]")
+  cachedConfig     Json?
+  feedback         Json?
+  cancellationInfo Json?
+  staffWorkStatus  Json?
+  salarySnapshot   Json?
+  creationDate     DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([status])
+}
+
+// ==================== CUSTOMERS ====================
+
+model Customer {
+  id                  String  @id
+  tenantId            String
+  tenant              Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name                String?
+  phone               String?
+  address             String?
+  source              String?
+  sourceDetail        String?
+  email               String?
+  facebookUrl         String?
+  totalSpent          Float   @default(0)
+  contractCount       Int     @default(0)
+  rank                String?
+  status              String?
+  lastInteractionDate String?
+  receivedDate        String?
+  leadStatus          String?
+  notes               String?
+  assignedStaffId     Int?
+  data                Json    @default("{}")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+// ==================== INVENTORY ====================
+
+model InventoryItem {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model Supplier {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model PurchaseOrder {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model ProcessingItem {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+// ==================== FINANCIAL ====================
+
+model Expense {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model FixedPayment {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model Withdrawal {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model PrintPayment {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model BalanceAdjustment {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model MonthlyAdjustment {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model ManualBonusPenalty {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+// ==================== SETTINGS ====================
+
+model TenantSettings {
+  id                 String @id @default(uuid())
+  tenantId           String @unique
+  tenant             Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  studioInfo         Json   @default("{}")
+  googleDriveInfo    Json   @default("{}")
+  surchargeRates     Json   @default("{}")
+  comboPackages      Json   @default("[]")
+  singleServices     Json   @default("[]")
+  printProducts      Json   @default("[]")
+  salaryRules        Json   @default("{}")
+  contractConfig     Json   @default("{}")
+  automationRules    Json   @default("[]")
+  customerViewConfig Json   @default("{}")
+  teams              Json   @default("[]")
+  personnelPolicy    Json   @default("{}")
+  serviceCategories  Json   @default("[]")
+  updatedAt          DateTime @updatedAt
+}
+
+// ==================== APPROVAL REQUESTS ====================
+
+model ApprovalRequest {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  type     String // 'leave', 'ot', 'late_early', 'password_reset'
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([type])
+}
+
+// ==================== GALLERY ====================
+
+model GalleryAlbum {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+// ==================== SCHEDULE ====================
+
+model ScheduleEvent {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model ConceptShoot {
+  id       String @id
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  data     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}

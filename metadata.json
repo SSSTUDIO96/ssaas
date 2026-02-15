@@ -1,0 +1,7 @@
+{
+  "name": "STUDIO PRO 2026 (26.01 Ok)",
+  "description": "Một ứng dụng quản lý studio toàn diện với các mô-đun cho hợp đồng, nhân sự, lịch làm việc, và nhiều hơn nữa, được thiết kế để dễ dàng mở rộng.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

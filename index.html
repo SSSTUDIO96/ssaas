@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SS PRO APP - Quản lý Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+      }
+    </script>
+    <script>
+      // Automatically sync 'dark' class with system preference
+      (function() {
+        const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        
+        function updateTheme(e) {
+          if (e.matches) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        }
+        
+        // Initial check
+        updateTheme(darkModeMediaQuery);
+        
+        // Listen for changes
+        try {
+            darkModeMediaQuery.addEventListener('change', updateTheme);
+        } catch (e) {
+            // Fallback for older browsers
+            darkModeMediaQuery.addListener(updateTheme);
+        }
+      })();
+    </script>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "recharts": "https://aistudiocdn.com/recharts@^3.3.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react-dom": "https://aistudiocdn.com/react-dom@^19.2.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.29.1",
+    "@heroicons/react/": "https://aistudiocdn.com/@heroicons/react@^2.2.0/",
+    "file-saver": "https://esm.sh/file-saver@^2.0.5",
+    "jszip": "https://esm.sh/jszip@^3.10.1"
+  }
+}
+</script>
+<style>
+  /* Import Fonts supporting Vietnamese */
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    /* Accent Color (dynamic) */
+    --color-accent-h: 243;
+    --color-accent-s: 75%;
+    --color-accent-l: 58%;
+    
+    /* Theme Colors (dynamic) */
+    --color-bg: 243 244 246; /* gray-100 */
+    --color-card: 255 255 255; /* white */
+    --color-text-primary: 17 24 39; /* gray-900 */
+    --color-text-secondary: 55 65 81; /* gray-600 */
+    --color-border: 229 231 235; /* gray-200 */
+    --color-hover-bg-opacity: 0.03;
+
+    /* Derived Accent Colors */
+    --color-accent-50: hsl(var(--color-accent-h), calc(var(--color-accent-s) * 0.9), 97%);
+    --color-accent-100: hsl(var(--color-accent-h), calc(var(--color-accent-s) * 0.9), 94%);
+    --color-accent-200: hsl(var(--color-accent-h), var(--color-accent-s), 90%);
+    --color-accent-300: hsl(var(--color-accent-h), var(--color-accent-s), 83%);
+    --color-accent-400: hsl(var(--color-accent-h), var(--color-accent-s), 72%);
+    --color-accent-500: hsl(var(--color-accent-h), var(--color-accent-s), 65%);
+    --color-accent-600: hsl(var(--color-accent-h), var(--color-accent-s), 58%);
+    --color-accent-700: hsl(var(--color-accent-h), var(--color-accent-s), 51%);
+    --color-accent-800: hsl(var(--color-accent-h), var(--color-accent-s), 44%);
+    --color-accent-900: hsl(var(--color-accent-h), var(--color-accent-s), 37%);
+  }
+  .dark {
+     /* Theme Colors (dynamic) */
+    --color-bg: 17 24 39; /* gray-900 */
+    --color-card: 31 41 55; /* gray-800 */
+    --color-text-primary: 243 244 246; /* gray-100 */
+    --color-text-secondary: 156 163 175; /* gray-400 */
+    --color-border: 55 65 81; /* gray-700 */
+    --color-hover-bg-opacity: 0.05;
+  }
+
+  .theme-finance {
+    --color-accent-h: 145;
+    --color-accent-s: 63%;
+    --color-accent-l: 42%;
+  }
+  
+  body {
+    background-color: rgb(var(--color-bg));
+    color: rgb(var(--color-text-primary));
+    font-family: 'Be Vietnam Pro', sans-serif; /* Apply global font */
+  }
+
+  /* Override Tailwind font classes */
+  .font-sans {
+    font-family: 'Be Vietnam Pro', sans-serif !important;
+  }
+
+  .font-serif {
+    font-family: 'Playfair Display', serif !important;
+  }
+
+  /* Utility classes to use these variables */
+  .bg-app-bg { background-color: rgb(var(--color-bg)); }
+  .bg-app-card { background-color: rgb(var(--color-card)); }
+  .text-app-primary { color: rgb(var(--color-text-primary)); }
+  .text-app-secondary { color: rgb(var(--color-text-secondary)); }
+  .border-app { border-color: rgb(var(--color-border)); }
+  .divide-app > :not([hidden]) ~ :not([hidden]) { border-color: rgb(var(--color-border)); }
+  .hover\:bg-app-hover:hover { background-color: hsla(0, 0%, 0%, var(--color-hover-bg-opacity)); }
+  .dark .hover\:bg-app-hover:hover { background-color: hsla(0, 0%, 100%, var(--color-hover-bg-opacity)); }
+
+  @keyframes field-highlight-anim {
+    from {
+      background-color: hsla(55, 100%, 80%, 0.7);
+      box-shadow: 0 0 0 4px hsla(55, 100%, 70%, 0.9);
+      transform: scale(1.02);
+    }
+    to {
+      background-color: transparent;
+      box-shadow: 0 0 0 0 transparent;
+      transform: scale(1);
+    }
+  }
+
+  .field-highlight {
+    animation: field-highlight-anim 2s ease-out;
+    z-index: 10;
+    position: relative;
+    border-radius: 4px;
+  }
+  
+  /* NEW: Flash Highlight for Focus */
+  @keyframes flash-highlight {
+    0% {
+      background-color: rgba(253, 224, 71, 0.4); /* yellow-300 with opacity */
+      transform: scale(1.02);
+    }
+    50% {
+       background-color: rgba(253, 224, 71, 0.1);
+    }
+    100% {
+      background-color: white;
+      transform: scale(1);
+    }
+  }
+  
+  .animate-flash-highlight {
+      animation: flash-highlight 0.6s ease-out forwards;
+  }
+
+  /* Custom Scrollbar for Calendar Cells & Horizontal Scroll */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px; /* Increased from 4px for better usability */
+    height: 8px; /* Increased from 4px for horizontal scroll */
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1; /* slate-300 */
+    border-radius: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8; /* slate-400 */
+  }
+  .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #475569; /* slate-600 */
+  }
+
+  /* Hide Scrollbar Utility */
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+
+  /* Print-specific styles */
+  .print-only {
+    display: none;
+  }
+  @media print {
+    body > :not(.print-only) {
+      display: none !important;
+    }
+    .print-only {
+      display: block;
+    }
+  }
+
+  /* === ANIMATIONS FOR CUSTOMER PAGE === */
+  @keyframes kenburns-top {
+    0% {
+      transform: scale(1) translateY(0);
+      transform-origin: 50% 16%;
+    }
+    100% {
+      transform: scale(1.25) translateY(-15px);
+      transform-origin: top;
+    }
+  }
+
+  .animate-kenburns-top {
+    animation: kenburns-top 15s ease-out both;
+  }
+
+  @keyframes fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  .animate-fade-in {
+    animation: fade-in 0.8s cubic-bezier(0.390, 0.575, 0.565, 1.000) both;
+  }
+  
+  @keyframes fade-in-up {
+    0% {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  .animate-fade-in-up {
+    animation: fade-in-up 0.8s ease-out both;
+  }
+  
+  @keyframes slide-in-top {
+    0% {
+      transform: translateY(-50px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  .animate-slide-in-top {
+    animation: slide-in-top 0.8s cubic-bezier(0.250, 0.460, 0.450, 0.940) both;
+  }
+
+  @keyframes slide-up {
+    0% {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  .animate-slide-up {
+    animation: slide-up 0.4s cubic-bezier(0.250, 0.460, 0.450, 0.940) both;
+  }
+
+  .delay-100 { animation-delay: 0.1s; }
+  .delay-200 { animation-delay: 0.2s; }
+  .delay-300 { animation-delay: 0.3s; }
+  .animate-fade-in-delay { animation: fade-in 1s ease-out 0.5s both; }
+
+</style>
+</head>
+  <body class="bg-app-bg text-app-primary">
+    <div id="root"></div>
+    <div id="print-root" class="print-only"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
